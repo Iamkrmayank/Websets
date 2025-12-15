@@ -1,5 +1,6 @@
 import os
 import time
+import json
 import requests
 from dotenv import load_dotenv
 
@@ -151,6 +152,14 @@ def print_results(items):
 
         print("")
 
+def save_results_json(items, path: str = "results.json"):
+    """
+    Save raw items (including enrichments) to a JSON file for later use.
+    """
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(items, f, ensure_ascii=False, indent=2)
+    print(f"\nSaved {len(items)} items to {path}\n")
+
 def main():
     # 1) Create
     webset = create_webset()
@@ -168,10 +177,11 @@ def main():
     # 4) Wait enrichment
     wait_for_enrichment(webset_id, enrichment_id)
 
-    # 5) Fetch items + print
+    # 5) Fetch items + print + save
     items = list_all_items(webset_id, limit=100)
     print(f"Fetched {len(items)} items.")
     print_results(items)
+    save_results_json(items, path="results.json")
 
 if __name__ == "__main__":
     main()
